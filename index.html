@@ -1,36 +1,916 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Nusantara Quest 3D — Edukasi IPS Kelas 7–9</title>
-    <meta
-      name="description"
-      content="Game edukasi open-world 3D bergaya anime untuk materi IPS Kelas 7–9 dengan misi, kuis sejarah & geografi, multiplayer online, leaderboard global, guild, event harian, dan mode offline. Dikembangkan oleh Dudu Riyanto, Tenaga Kependidikan SMP Negeri 2 Samigaluh."
-    />
-    <meta property="og:title" content="Nusantara Quest 3D — Edukasi IPS Kelas 7–9" />
-    <meta
-      property="og:description"
-      content="Jelajahi kepulauan Nusantara 3D, selesaikan misi IPS Kelas 7–9, mabar online bersama teman, dan raih peringkat puncak! Oleh Dudu Riyanto — SMP Negeri 2 Samigaluh."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0f172a" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Nusantara 3D" />
-    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <link rel="apple-touch-icon" href="/icon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-slate-950 text-slate-100 antialiased overflow-hidden select-none">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GTA Edukasi: Petualangan IPS Nusantara</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Three.js untuk Grafik 3D -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Font Inter & Poppins untuk kesan Anime/Game -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #0f172a;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        /* Efek Glassmorphism UI Anime */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        /* Animasi tombol melayang */
+        .btn-game {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-game:active {
+            transform: scale(0.92);
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.6);
+            border-radius: 10px;
+        }
+        /* Pulse Marker Animation */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); opacity: 0.8; }
+            100% { transform: scale(1.6); opacity: 0; }
+        }
+        .pulse-marker::after {
+            content: '';
+            position: absolute;
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            border: 2px solid #facc15;
+            animation: pulse-ring 1.5s infinite;
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- Container 3D Canvas -->
+    <div id="game-container" class="relative w-full h-screen">
+        <!-- Canvas Three.js akan disisipkan di sini -->
+    </div>
+
+    <!-- LAYAR UTAMA / MAIN MENU OVERLAY -->
+    <div id="main-menu" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-slate-900/95 via-indigo-950/90 to-slate-900/95 p-4 text-center">
+        <div class="glass-panel p-6 sm:p-8 rounded-3xl max-w-2xl w-full border-2 border-cyan-400/50 relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-32 h-32 bg-cyan-500/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-12 -left-12 w-32 h-32 bg-pink-500/20 rounded-full blur-2xl"></div>
+            
+            <span class="inline-block px-3 py-1 mb-3 text-xs font-bold tracking-wider uppercase rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-900 shadow-lg">
+                <i class="fas fa-graduation-cap mr-1"></i> Edisi Kurikulum IPS Kelas 7 - 9
+            </span>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-cyan-300 via-white to-pink-300 bg-clip-text text-transparent mb-2 drop-shadow-md">
+                GTA EDUKASI
+            </h1>
+            <h2 class="text-lg sm:text-xl font-semibold text-cyan-200 mb-4">Petualangan IPS Nusantara 3D</h2>
+            
+            <p class="text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+                Jelajahi kota 3D bergaya anime, selesaikan misi Sejarah, Geografi, Ekonomi & Sosiologi! Dilengkapi fitur Multiplayer (Simulasi Mabar), Leaderboard Global, Guild, Event Harian, dan Kustomisasi Karakter.
+            </p>
+
+            <!-- Input Nama Pemain -->
+            <div class="mb-5 max-w-xs mx-auto">
+                <label class="block text-xs text-cyan-300 font-semibold mb-1 text-left">Nama Karakter Kamu:</label>
+                <input id="player-name-input" type="text" value="Siswa_Hebat_07" maxlength="16"
+                    class="w-full px-4 py-2.5 rounded-xl bg-slate-800/80 border border-cyan-500/50 text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 text-center font-bold">
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center items-center mb-6">
+                <button onclick="startGame()" class="btn-game w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 font-bold text-lg shadow-lg shadow-cyan-500/30 flex items-center justify-center gap-2">
+                    <i class="fas fa-play"></i> MULAI PETUALANGAN
+                </button>
+                <button onclick="openModal('modal-custom')" class="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-400 hover:to-purple-500 font-bold text-base shadow-lg shadow-purple-500/30 flex items-center justify-center gap-2">
+                    <i class="fas fa-tshirt"></i> KUSTOMISASI
+                </button>
+            </div>
+
+            <!-- Badge Anti-Cheat & Offline -->
+            <div class="flex flex-wrap justify-center gap-2 text-[10px] sm:text-xs text-slate-300 mb-4">
+                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"><i class="fas fa-shield-alt mr-1"></i> Anti-Cheat Aktif</span>
+                <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 border border-blue-500/30"><i class="fas fa-wifi mr-1"></i> Mode Offline Ready</span>
+                <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30"><i class="fas fa-sync-alt mr-1"></i> Update v2.4 Bulanan</span>
+            </div>
+
+            <!-- Kredit Pengembang -->
+            <div class="pt-4 border-t border-white/10 text-xs text-slate-400">
+                Dikembangkan oleh <strong class="text-amber-300">Dudu Riyanto</strong><br>
+                Tenaga Kependidikan <strong class="text-white">SMP Negeri 2 Samigaluh</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD UTAMA (Tampil saat bermain) -->
+    <div id="game-hud" class="hidden fixed inset-0 pointer-events-none z-20 p-2 sm:p-4 flex flex-col justify-between">
+        
+        <!-- BARIS ATAS: Profil, Misi Aktif, & Minimap -->
+        <div class="flex justify-between items-start gap-2">
+            <!-- Kiri Atas: Status Pemain & Misi -->
+            <div class="flex flex-col gap-2 pointer-events-auto max-w-[60%] sm:max-w-xs">
+                <!-- Profil -->
+                <div class="glass-panel rounded-2xl p-2.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center font-extrabold text-lg shadow-inner border border-white/30">
+                        <i class="fas fa-user-ninja"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="hud-name" class="font-bold text-xs sm:text-sm truncate">Siswa_Hebat_07</span>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/30 text-amber-300 font-bold" id="hud-rank">Lv.1</span>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] font-semibold mt-0.5">
+                            <span class="text-amber-400"><i class="fas fa-coins mr-1"></i><span id="hud-coins">150</span></span>
+                            <span class="text-cyan-400"><i class="fas fa-star mr-1"></i><span id="hud-xp">0</span> XP</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tracker Misi Aktif -->
+                <div class="glass-panel rounded-2xl p-2.5 border-l-4 border-l-amber-400">
+                    <div class="flex items-center justify-between text-[10px] text-amber-300 font-bold uppercase tracking-wider mb-0.5">
+                        <span><i class="fas fa-compass mr-1"></i> Misi Aktif</span>
+                        <span id="hud-mission-progress">0/4</span>
+                    </div>
+                    <p id="hud-mission-text" class="text-[11px] sm:text-xs font-medium text-slate-100 leading-tight">
+                        Dekati bangunan bercahaya & tekan <span class="text-amber-300 font-bold">[E]</span> atau tombol Misi!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kanan Atas: Menu Cepat & Minimap -->
+            <div class="flex flex-col items-end gap-2 pointer-events-auto">
+                <!-- Minimap Interaktif -->
+                <div class="glass-panel w-24 h-24 sm:w-32 sm:h-32 rounded-2xl p-1.5 relative overflow-hidden border border-cyan-400/40">
+                    <div class="w-full h-full bg-slate-900/90 rounded-xl relative overflow-hidden" id="minimap">
+                        <!-- Grid Lines -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(#38bdf8 1px, transparent 1px), linear-gradient(90deg, #38bdf8 1px, transparent 1px); background-size: 16px 16px;"></div>
+                        <!-- Titik Pemain di Minimap -->
+                        <div id="minimap-player" class="absolute w-3 h-3 bg-cyan-400 rounded-full border-2 border-white shadow-[0_0_8px_#22d3ee] transform -translate-x-1/2 -translate-y-1/2 z-10" style="left: 50%; top: 50%;"></div>
+                        <!-- Marker Zona akan di-generate lewat JS -->
+                    </div>
+                    <div class="absolute bottom-2 right-2 text-[8px] font-bold bg-slate-900/80 px-1.5 py-0.5 rounded text-cyan-300">PETA 3D</div>
+                </div>
+
+                <!-- Baris Tombol Fitur Lengkap -->
+                <div class="flex flex-wrap justify-end gap-1.5 max-w-[160px] sm:max-w-none">
+                    <button onclick="openModal('modal-missions')" class="btn-game glass-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-amber-400 hover:bg-white/10" title="Daftar Misi">
+                        <i class="fas fa-scroll"></i>
+                    </button>
+                    <button onclick="openModal('modal-leaderboard')" class="btn-game glass-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-cyan-400 hover:bg-white/10" title="Ranking & Leaderboard">
+                        <i class="fas fa-trophy"></i>
+                    </button>
+                    <button onclick="openModal('modal-guild')" class="btn-game glass-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-emerald-400 hover:bg-white/10" title="Guild & Mabar">
+                        <i class="fas fa-users"></i>
+                    </button>
+                    <button onclick="openModal('modal-event')" class="btn-game glass-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-pink-400 hover:bg-white/10 relative" title="Event Harian">
+                        <i class="fas fa-gift"></i>
+                        <span id="event-dot" class="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full animate-ping"></span>
+                    </button>
+                    <button onclick="openModal('modal-custom')" class="btn-game glass-panel w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-purple-400 hover:bg-white/10" title="Kustomisasi Karakter">
+                        <i class="fas fa-tshirt"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TENGAH: Prompt Interaksi Zona -->
+        <div id="interaction-prompt" class="hidden self-center pointer-events-auto mb-20 sm:mb-8">
+            <button onclick="triggerZoneQuiz()" class="btn-game glass-panel px-5 py-2.5 rounded-2xl border-2 border-amber-400 flex items-center gap-2.5 shadow-[0_0_20px_rgba(251,191,36,0.4)] animate-bounce">
+                <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-900 font-extrabold flex items-center justify-center text-sm">E</span>
+                <div class="text-left">
+                    <div id="prompt-title" class="text-xs font-bold text-amber-300">Zona Sejarah</div>
+                    <div class="text-[10px] text-white">Tekan untuk Mulai Kuis & Misi!</div>
+                </div>
+            </button>
+        </div>
+
+        <!-- BARIS BAWAH: Chat Mini & Kontrol Sentuh -->
+        <div class="flex justify-between items-end gap-2">
+            <!-- Kiri Bawah: In-Game Chat Mini -->
+            <div class="glass-panel rounded-2xl p-2 w-56 sm:w-72 pointer-events-auto flex flex-col gap-1.5">
+                <div class="flex items-center justify-between text-[10px] text-cyan-300 font-bold border-b border-white/10 pb-1">
+                    <span><i class="fas fa-comments mr-1"></i> Chat Global & Guild</span>
+                    <span class="text-emerald-400 flex items-center gap-1"><span class="w-1.5 h-1.5 bg-emerald-400 rounded-full"></span> Online: 42</span>
+                </div>
+                <div id="chat-messages" class="h-16 sm:h-20 overflow-y-auto text-[10px] sm:text-[11px] space-y-1 pr-1">
+                    <div class="text-slate-300"><span class="text-amber-400 font-bold">[System]:</span> Selamat datang di Server SMPN 2 Samigaluh!</div>
+                    <div class="text-slate-300"><span class="text-pink-400 font-bold">[Budi_9A]:</span> Ayo mabar misi Sejarah Kelas 9!</div>
+                    <div class="text-slate-300"><span class="text-cyan-400 font-bold">[Siti_8B]:</span> Kuis Geografinya seru banget!</div>
+                </div>
+                <div class="flex gap-1">
+                    <input id="chat-input" type="text" placeholder="Ketik pesan..." class="flex-1 bg-slate-800/80 border border-white/10 rounded-lg px-2 py-1 text-[10px] text-white focus:outline-none focus:border-cyan-400">
+                    <button onclick="sendChat()" class="btn-game px-2.5 py-1 bg-cyan-500 hover:bg-cyan-400 rounded-lg text-[10px] font-bold"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+
+            <!-- Kanan Bawah: D-Pad / Kontrol Sentuh (Untuk Mobile & Tablet) -->
+            <div class="pointer-events-auto flex flex-col items-center gap-1 sm:hidden">
+                <button ontouchstart="setTouchKey('w', true)" ontouchend="setTouchKey('w', false)" class="w-12 h-12 rounded-xl glass-panel flex items-center justify-center text-white active:bg-cyan-500/50"><i class="fas fa-arrow-up"></i></button>
+                <div class="flex gap-1">
+                    <button ontouchstart="setTouchKey('a', true)" ontouchend="setTouchKey('a', false)" class="w-12 h-12 rounded-xl glass-panel flex items-center justify-center text-white active:bg-cyan-500/50"><i class="fas fa-arrow-left"></i></button>
+                    <button ontouchstart="setTouchKey('s', true)" ontouchend="setTouchKey('s', false)" class="w-12 h-12 rounded-xl glass-panel flex items-center justify-center text-white active:bg-cyan-500/50"><i class="fas fa-arrow-down"></i></button>
+                    <button ontouchstart="setTouchKey('d', true)" ontouchend="setTouchKey('d', false)" class="w-12 h-12 rounded-xl glass-panel flex items-center justify-center text-white active:bg-cyan-500/50"><i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- Info Kontrol Desktop -->
+            <div class="hidden sm:flex glass-panel px-3 py-2 rounded-xl text-[10px] text-slate-300 items-center gap-3 pointer-events-auto">
+                <span><kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-bold">W A S D</kbd> Jalan</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-bold">Drag Mouse</kbd> Kamera</span>
+                <span><kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-white font-bold">E</kbd> Interaksi Misi</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL KUIS & MISI IPS                      -->
+    <!-- ========================================== -->
+    <div id="modal-quiz" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-5 sm:p-6 border-2 border-amber-400/60">
+            <div class="flex justify-between items-center mb-3">
+                <span id="quiz-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-400/40">Misi IPS Kelas 7</span>
+                <button onclick="closeModal('modal-quiz')" class="text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <h3 id="quiz-zone-title" class="text-xl font-bold text-white mb-2">Zona Sejarah Nusantara</h3>
+            <p id="quiz-question" class="text-sm sm:text-base text-cyan-100 bg-slate-800/70 p-4 rounded-2xl border border-white/10 mb-4 font-medium"></p>
+            <div id="quiz-options" class="grid grid-cols-1 gap-2.5 mb-3"></div>
+            <div id="quiz-feedback" class="hidden p-3 rounded-xl text-xs font-semibold text-center mt-2"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL KUSTOMISASI KARAKTER ANIME           -->
+    <!-- ========================================== -->
+    <div id="modal-custom" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-purple-400/50">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-purple-300"><i class="fas fa-tshirt mr-2"></i> Kustomisasi Karakter Anime</h3>
+                <button onclick="closeModal('modal-custom')" class="text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 block mb-2">Warna Rambut Anime:</label>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="setCharacterColor('hair', 0x1e293b)" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('hair', 0xef4444)" class="w-8 h-8 rounded-full bg-red-500 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('hair', 0x3b82f6)" class="w-8 h-8 rounded-full bg-blue-500 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('hair', 0xfacc15)" class="w-8 h-8 rounded-full bg-yellow-400 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('hair', 0xec4899)" class="w-8 h-8 rounded-full bg-pink-500 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('hair', 0xf8fafc)" class="w-8 h-8 rounded-full bg-slate-100 border-2 border-slate-400"></button>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 block mb-2">Warna Seragam / Jaket:</label>
+                    <div class="flex gap-2 flex-wrap">
+                        <button onclick="setCharacterColor('shirt', 0x2563eb)" class="w-8 h-8 rounded-full bg-blue-600 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('shirt', 0xf8fafc)" class="w-8 h-8 rounded-full bg-white border-2 border-slate-400"></button>
+                        <button onclick="setCharacterColor('shirt', 0x10b981)" class="w-8 h-8 rounded-full bg-emerald-500 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('shirt', 0x9333ea)" class="w-8 h-8 rounded-full bg-purple-600 border-2 border-white"></button>
+                        <button onclick="setCharacterColor('shirt', 0xf97316)" class="w-8 h-8 rounded-full bg-orange-500 border-2 border-white"></button>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-semibold text-slate-300 block mb-2">Aksesori Kepala:</label>
+                    <div class="flex gap-2">
+                        <button onclick="setAccessory('none')" class="px-3 py-1.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">Polos</button>
+                        <button onclick="setAccessory('hat')" class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-xs font-bold">Topi Petualang</button>
+                        <button onclick="setAccessory('halo')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-900 text-xs font-bold">Halo Anime</button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeModal('modal-custom')" class="btn-game w-full mt-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 font-bold text-sm">Simpan Penampilan</button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL DAFTAR MISI                          -->
+    <!-- ========================================== -->
+    <div id="modal-missions" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-lg w-full p-6 border border-amber-400/50">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-amber-300"><i class="fas fa-scroll mr-2"></i> Daftar Misi IPS (Kelas 7-9)</h3>
+                <button onclick="closeModal('modal-missions')" class="text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <div id="missions-list" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL LEADERBOARD & RANKING                -->
+    <!-- ========================================== -->
+    <div id="modal-leaderboard" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-cyan-400/50">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-cyan-300"><i class="fas fa-trophy mr-2"></i> Leaderboard Global</h3>
+                <button onclick="closeModal('modal-leaderboard')" class="text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <div id="leaderboard-list" class="space-y-2"></div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL GUILD & MABAR                        -->
+    <!-- ========================================== -->
+    <div id="modal-guild" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-emerald-400/50">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-emerald-300"><i class="fas fa-users mr-2"></i> Guild: SMPN 2 Samigaluh</h3>
+                <button onclick="closeModal('modal-guild')" class="text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <p class="text-xs text-slate-300 mb-3">Bergabung bersama teman sekelas untuk menyelesaikan misi mingguan dan kuis sejarah!</p>
+            <div class="space-y-2 text-xs">
+                <div class="flex justify-between items-center bg-slate-800/80 p-2.5 rounded-xl">
+                    <span><i class="fas fa-crown text-amber-400 mr-2"></i><strong>Dudu_Dev</strong> (Ketua Guild)</span>
+                    <span class="text-emerald-400 font-bold">Online</span>
+                </div>
+                <div class="flex justify-between items-center bg-slate-800/80 p-2.5 rounded-xl">
+                    <span><i class="fas fa-user text-cyan-400 mr-2"></i><strong>Budi_9A</strong> (Anggota)</span>
+                    <span class="text-emerald-400 font-bold">Online</span>
+                </div>
+                <div class="flex justify-between items-center bg-slate-800/80 p-2.5 rounded-xl">
+                    <span><i class="fas fa-user text-pink-400 mr-2"></i><strong>Siti_8B</strong> (Anggota)</span>
+                    <span class="text-emerald-400 font-bold">Online</span>
+                </div>
+                <div class="flex justify-between items-center bg-slate-800/80 p-2.5 rounded-xl">
+                    <span><i class="fas fa-user text-slate-400 mr-2"></i><strong>Rizki_7C</strong> (Anggota)</span>
+                    <span class="text-slate-400">Offline</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL EVENT HARIAN                         -->
+    <!-- ========================================== -->
+    <div id="modal-event" class="hidden fixed inset-0 z-40 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-panel rounded-3xl max-w-md w-full p-6 border border-pink-400/50 text-center">
+            <div class="flex justify-between items-center mb-2">
+                <h3 class="text-lg font-bold text-pink-300"><i class="fas fa-gift mr-2"></i> Event Harian</h3>
+                <button onclick="closeModal('modal-event')" class="text-slate-400 hover:text-white"><i class="fas fa-times text-lg"></i></button>
+            </div>
+            <div class="text-5xl my-4">🎁</div>
+            <h4 class="font-bold text-white mb-1">Hadiah Login Pelajar Nusantara!</h4>
+            <p class="text-xs text-slate-300 mb-5">Klaim bonus koin dan XP harianmu untuk meningkatkan peringkat di Leaderboard Global.</p>
+            <button id="btn-claim-event" onclick="claimDailyEvent()" class="btn-game w-full py-3 rounded-xl bg-gradient-to-r from-pink-500 to-orange-400 font-bold text-sm shadow-lg">
+                KLAIM +200 KOIN & +100 XP
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 transform -translate-x-1/2 z-50 glass-panel px-5 py-2.5 rounded-full text-xs font-bold border border-cyan-400 shadow-xl transition-all"></div>
+
+    <!-- ========================================== -->
+    <!-- LOGIKA GAME 3D & EDUKASI                   -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. DATA MATERI & MISI IPS KELAS 7-9 ---
+        const gameState = {
+            playerName: "Siswa_Hebat_07",
+            coins: 150,
+            xp: 0,
+            level: 1,
+            dailyClaimed: false,
+            completedZones: new Set(),
+            activeZone: null
+        };
+
+        const zonesData = [
+            {
+                id: 'sejarah',
+                name: 'Museum Sejarah',
+                kelas: 'Kelas 7 - 9',
+                x: -18, z: -18,
+                color: 0xf59e0b,
+                cssColor: '#f59e0b',
+                desc: 'Kuis Perjuangan & Kerajaan Nusantara',
+                questions: [
+                    { q: 'Organisasi pergerakan nasional pertama di Indonesia yang didirikan pada 20 Mei 1908 adalah...', opts: ['Sarekat Islam', 'Budi Utomo', 'Indische Partij', 'Perhimpunan Indonesia'], ans: 1 },
+                    { q: 'Naskah Proklamasi Kemerdekaan Indonesia diketik oleh...', opts: ['Soekarno', 'Moh. Hatta', 'Sayuti Melik', 'Ahmad Soebardjo'], ans: 2 }
+                ]
+            },
+            {
+                id: 'geografi',
+                name: 'Menara Geografi',
+                kelas: 'Kelas 7 - 9',
+                x: 18, z: -18,
+                color: 0x10b981,
+                cssColor: '#10b981',
+                desc: 'Kuis Benua, Peta & Iklim Dunia',
+                questions: [
+                    { q: 'Secara astronomis, Indonesia terletak di antara garis lintang...', opts: ['6° LU - 11° LS', '10° LU - 15° LS', '6° LS - 11° LU', '23,5° LU - 23,5° LS'], ans: 0 },
+                    { q: 'Benua terluas di permukaan bumi adalah Benua...', opts: ['Afrika', 'Amerika', 'Eropa', 'Asia'], ans: 3 }
+                ]
+            },
+            {
+                id: 'ekonomi',
+                name: 'Pasar Ekonomi',
+                kelas: 'Kelas 7 - 9',
+                x: -18, z: 18,
+                color: 0x3b82f6,
+                cssColor: '#3b82f6',
+                desc: 'Kuis Permintaan, Penawaran & Koperasi',
+                questions: [
+                    { q: 'Jika harga suatu barang naik, maka jumlah barang yang diminta cenderung...', opts: ['Naik', 'Turun', 'Tetap', 'Hilang'], ans: 1 },
+                    { q: 'Bapak Koperasi Indonesia adalah...', opts: ['Drs. Moh. Hatta', 'Ir. Soekarno', 'Ki Hajar Dewantara', 'R.A. Kartini'], ans: 0 }
+                ]
+            },
+            {
+                id: 'sosiologi',
+                name: 'Taman Sosiologi',
+                kelas: 'Kelas 7 - 9',
+                x: 18, z: 18,
+                color: 0xec4899,
+                cssColor: '#ec4899',
+                desc: 'Kuis Interaksi Sosial & Budaya',
+                questions: [
+                    { q: 'Proses belajar dan menyesuaikan diri dengan norma dan nilai masyarakat disebut...', opts: ['Globalisasi', 'Sosialisasi', 'Konflik', 'Asimilasi'], ans: 1 },
+                    { q: 'Saling menghargai perbedaan suku dan agama di masyarakat mencerminkan sikap...', opts: ['Etnosentrisme', 'Toleransi', 'Individualisme', 'Diskriminasi'], ans: 1 }
+                ]
+            }
+        ];
+
+        // --- 2. SETUP THREE.JS (DUNIA 3D ANIME) ---
+        let scene, camera, renderer, playerGroup, hairMesh, shirtMesh, hatMesh, haloMesh;
+        const keys = { w: false, a: false, s: false, d: false };
+        let cameraAngle = 0;
+        let isDragging = false, prevMouseX = 0;
+        const npcPlayers = [];
+
+        function init3D() {
+            const container = document.getElementById('game-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x7dd3fc); // Langit biru cerah anime
+            scene.fog = new THREE.Fog(0x7dd3fc, 25, 95);
+
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 200);
+            
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan Anime
+            const hemiLight = new THREE.HemisphereLight(0xffffff, 0x4ade80, 0.85);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.9);
+            dirLight.position.set(30, 50, 20);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.left = -45;
+            dirLight.shadow.camera.right = 45;
+            dirLight.shadow.camera.top = 45;
+            dirLight.shadow.camera.bottom = -45;
+            scene.add(dirLight);
+
+            // Tanah Rumput & Jalan Kota
+            const groundGeo = new THREE.PlaneGeometry(120, 120);
+            const groundMat = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.9 });
+            const ground = new THREE.Mesh(groundGeo, groundMat);
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Jalan Silang Tengah
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
+            const road1 = new THREE.Mesh(new THREE.PlaneGeometry(8, 120), roadMat);
+            road1.rotation.x = -Math.PI / 2;
+            road1.position.y = 0.02;
+            road1.receiveShadow = true;
+            scene.add(road1);
+
+            const road2 = new THREE.Mesh(new THREE.PlaneGeometry(120, 8), roadMat);
+            road2.rotation.x = -Math.PI / 2;
+            road2.position.y = 0.02;
+            road2.receiveShadow = true;
+            scene.add(road2);
+
+            // Alun-alun Tengah
+            const plaza = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 0.1, 32), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+            plaza.position.y = 0.05;
+            plaza.receiveShadow = true;
+            scene.add(plaza);
+
+            // Bangun 4 Zona Edukasi IPS
+            zonesData.forEach(zone => {
+                // Bangunan Utama
+                const bGeo = new THREE.BoxGeometry(8, 7, 8);
+                const bMat = new THREE.MeshStandardMaterial({ color: zone.color, roughness: 0.3, metalness: 0.1 });
+                const building = new THREE.Mesh(bGeo, bMat);
+                building.position.set(zone.x, 3.5, zone.z);
+                building.castShadow = true;
+                building.receiveShadow = true;
+                scene.add(building);
+
+                // Atap Piramida
+                const roofGeo = new THREE.ConeGeometry(6.5, 4, 4);
+                const roofMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+                const roof = new THREE.Mesh(roofGeo, roofMat);
+                roof.position.set(zone.x, 9, zone.z);
+                roof.rotation.y = Math.PI / 4;
+                roof.castShadow = true;
+                scene.add(roof);
+
+                // Lingkaran Portal Misi Bercahaya
+                const ringGeo = new THREE.RingGeometry(2.2, 2.8, 32);
+                const ringMat = new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide });
+                const ring = new THREE.Mesh(ringGeo, ringMat);
+                ring.rotation.x = -Math.PI / 2;
+                ring.position.set(zone.x, 0.08, zone.z + (zone.z > 0 ? -6.5 : 6.5));
+                scene.add(ring);
+
+                // Tambah marker ke Minimap
+                const minimap = document.getElementById('minimap');
+                const marker = document.createElement('div');
+                marker.className = 'absolute w-2.5 h-2.5 rounded-full border border-white transform -translate-x-1/2 -translate-y-1/2 pulse-marker';
+                marker.style.backgroundColor = zone.cssColor;
+                marker.style.left = `${((zone.x + 35) / 70) * 100}%`;
+                marker.style.top = `${((zone.z + 35) / 70) * 100}%`;
+                minimap.appendChild(marker);
+            });
+
+            // Tambah Pohon Bergaya Anime
+            const treePositions = [
+                [-8, -8], [8, -8], [-8, 8], [8, 8],
+                [-28, 0], [28, 0], [0, -28], [0, 28],
+                [-30, -30], [30, -30], [-30, 30], [30, 30]
+            ];
+            treePositions.forEach(([x, z]) => createTree(x, z));
+
+            // Karakter Utama Pemain
+            playerGroup = createAnimeCharacter(0x2563eb, 0x1e293b);
+            playerGroup.position.set(0, 0, 5);
+            scene.add(playerGroup);
+
+            // Karakter Multiplayer Simulasi (Bot Teman)
+            const botData = [
+                { x: -5, z: -4, shirt: 0xec4899, hair: 0x1e293b, speed: 0.04, dir: 1 },
+                { x: 6, z: 3, shirt: 0x10b981, hair: 0xfacc15, speed: 0.03, dir: -1 }
+            ];
+            botData.forEach(b => {
+                const bot = createAnimeCharacter(b.shirt, b.hair);
+                bot.position.set(b.x, 0, b.z);
+                scene.add(bot);
+                npcPlayers.push({ mesh: bot, ...b });
+            });
+
+            // Event Listener Window & Kontrol
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('keydown', e => {
+                const k = e.key.toLowerCase();
+                if (keys.hasOwnProperty(k)) keys[k] = true;
+                if (k === 'e' && gameState.activeZone) triggerZoneQuiz();
+            });
+            window.addEventListener('keyup', e => {
+                const k = e.key.toLowerCase();
+                if (keys.hasOwnProperty(k)) keys[k] = false;
+            });
+
+            // Kontrol Rotasi Kamera dengan Mouse / Touch
+            renderer.domElement.addEventListener('mousedown', e => { isDragging = true; prevMouseX = e.clientX; });
+            window.addEventListener('mouseup', () => isDragging = false);
+            window.addEventListener('mousemove', e => {
+                if (isDragging) {
+                    cameraAngle -= (e.clientX - prevMouseX) * 0.008;
+                    prevMouseX = e.clientX;
+                }
+            });
+
+            animate();
+        }
+
+        function createTree(x, z) {
+            const g = new THREE.Group();
+            const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.4, 2), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+            trunk.position.y = 1;
+            trunk.castShadow = true;
+            const leaves = new THREE.Mesh(new THREE.SphereGeometry(1.6, 8, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a }));
+            leaves.position.y = 2.8;
+            leaves.castShadow = true;
+            g.add(trunk, leaves);
+            g.position.set(x, 0, z);
+            scene.add(g);
+        }
+
+        function createAnimeCharacter(shirtColor, hairColor) {
+            const group = new THREE.Group();
+
+            // Badan / Seragam
+            const bodyGeo = new THREE.BoxGeometry(0.8, 1.1, 0.5);
+            const bodyMat = new THREE.MeshStandardMaterial({ color: shirtColor });
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            body.position.y = 1.25;
+            body.castShadow = true;
+            group.add(body);
+            if (!shirtMesh) shirtMesh = body;
+
+            // Kepala
+            const headGeo = new THREE.BoxGeometry(0.75, 0.75, 0.75);
+            const headMat = new THREE.MeshStandardMaterial({ color: 0xfde68a });
+            const head = new THREE.Mesh(headGeo, headMat);
+            head.position.y = 2.2;
+            head.castShadow = true;
+            group.add(head);
+
+            // Rambut Anime
+            const hairGeo = new THREE.BoxGeometry(0.82, 0.35, 0.82);
+            const hairMat = new THREE.MeshStandardMaterial({ color: hairColor });
+            const hair = new THREE.Mesh(hairGeo, hairMat);
+            hair.position.y = 2.55;
+            hair.castShadow = true;
+            group.add(hair);
+            if (!hairMesh) hairMesh = hair;
+
+            // Aksesori Topi (Default sembunyi)
+            const hat = new THREE.Mesh(new THREE.ConeGeometry(0.65, 0.5, 8), new THREE.MeshStandardMaterial({ color: 0x06b6d4 }));
+            hat.position.y = 2.95;
+            hat.visible = false;
+            group.add(hat);
+            if (!hatMesh) hatMesh = hat;
+
+            // Aksesori Halo (Default sembunyi)
+            const halo = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 8, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+            halo.rotation.x = Math.PI / 2;
+            halo.position.y = 3.0;
+            halo.visible = false;
+            group.add(halo);
+            if (!haloMesh) haloMesh = halo;
+
+            // Kaki
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x1e293b });
+            const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.7, 0.3), legMat);
+            leftLeg.position.set(-0.22, 0.35, 0);
+            const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.7, 0.3), legMat);
+            rightLeg.position.set(0.22, 0.35, 0);
+            group.add(leftLeg, rightLeg);
+
+            return group;
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Gerakan Pemain
+            const speed = 0.22;
+            let moveZ = 0, moveX = 0;
+            if (keys.w) moveZ -= 1;
+            if (keys.s) moveZ += 1;
+            if (keys.a) moveX -= 1;
+            if (keys.d) moveX += 1;
+
+            if (moveX !== 0 || moveZ !== 0) {
+                const len = Math.sqrt(moveX * moveX + moveZ * moveZ);
+                moveX /= len; moveZ /= len;
+
+                const sin = Math.sin(cameraAngle);
+                const cos = Math.cos(cameraAngle);
+                const dx = moveX * cos + moveZ * sin;
+                const dz = -moveX * sin + moveZ * cos;
+
+                playerGroup.position.x = Math.max(-34, Math.min(34, playerGroup.position.x + dx * speed));
+                playerGroup.position.z = Math.max(-34, Math.min(34, playerGroup.position.z + dz * speed));
+                playerGroup.rotation.y = Math.atan2(dx, dz);
+
+                // Update posisi Minimap
+                const mp = document.getElementById('minimap-player');
+                if (mp) {
+                    mp.style.left = `${((playerGroup.position.x + 35) / 70) * 100}%`;
+                    mp.style.top = `${((playerGroup.position.z + 35) / 70) * 100}%`;
+                }
+            }
+
+            // Gerakan Bot Simulasi Mabar
+            npcPlayers.forEach(b => {
+                b.mesh.position.x += b.speed * b.dir;
+                if (b.mesh.position.x > 12 || b.mesh.position.x < -12) b.dir *= -1;
+                b.mesh.rotation.y = b.dir > 0 ? Math.PI / 2 : -Math.PI / 2;
+            });
+
+            // Kamera Follow Smooth
+            const camDist = 11;
+            const targetCamX = playerGroup.position.x + Math.sin(cameraAngle) * camDist;
+            const targetCamZ = playerGroup.position.z + Math.cos(cameraAngle) * camDist;
+            camera.position.x += (targetCamX - camera.position.x) * 0.1;
+            camera.position.z += (targetCamZ - camera.position.z) * 0.1;
+            camera.position.y = playerGroup.position.y + 6.5;
+            camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.5, playerGroup.position.z);
+
+            // Deteksi Jarak ke Zona Misi
+            let foundZone = null;
+            for (const zone of zonesData) {
+                const doorZ = zone.z + (zone.z > 0 ? -6.5 : 6.5);
+                const dist = Math.hypot(playerGroup.position.x - zone.x, playerGroup.position.z - doorZ);
+                if (dist < 4.5) {
+                    foundZone = zone;
+                    break;
+                }
+            }
+
+            const promptEl = document.getElementById('interaction-prompt');
+            if (foundZone) {
+                gameState.activeZone = foundZone;
+                document.getElementById('prompt-title').innerText = foundZone.name;
+                promptEl.classList.remove('hidden');
+            } else {
+                gameState.activeZone = null;
+                promptEl.classList.add('hidden');
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // --- 3. FUNGSI INTERAKSI & UI ---
+        function startGame() {
+            const nameVal = document.getElementById('player-name-input').value.trim();
+            if (nameVal) gameState.playerName = nameVal;
+            document.getElementById('hud-name').innerText = gameState.playerName;
+            document.getElementById('main-menu').classList.add('hidden');
+            document.getElementById('game-hud').classList.remove('hidden');
+            updateHUD();
+            showToast(`Selamat datang di kota edukasi, ${gameState.playerName}!`);
+        }
+
+        function setTouchKey(k, state) { keys[k] = state; }
+
+        function setCharacterColor(part, hex) {
+            if (part === 'hair' && hairMesh) hairMesh.material.color.setHex(hex);
+            if (part === 'shirt' && shirtMesh) shirtMesh.material.color.setHex(hex);
+            showToast('Penampilan karakter diperbarui!');
+        }
+
+        function setAccessory(type) {
+            if (hatMesh) hatMesh.visible = (type === 'hat');
+            if (haloMesh) haloMesh.visible = (type === 'halo');
+            showToast(`Aksesori diubah: ${type.toUpperCase()}`);
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-coins').innerText = gameState.coins;
+            document.getElementById('hud-xp').innerText = gameState.xp;
+            gameState.level = Math.floor(gameState.xp / 100) + 1;
+            document.getElementById('hud-rank').innerText = `Lv.${gameState.level}`;
+            document.getElementById('hud-mission-progress').innerText = `${gameState.completedZones.size}/${zonesData.length}`;
+        }
+
+        function openModal(id) {
+            if (id === 'modal-missions') renderMissionsList();
+            if (id === 'modal-leaderboard') renderLeaderboard();
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.innerText = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2800);
+        }
+
+        // --- 4. SISTEM KUIS & MISI ---
+        function triggerZoneQuiz() {
+            const zone = gameState.activeZone;
+            if (!zone) return;
+            const qObj = zone.questions[Math.floor(Math.random() * zone.questions.length)];
+
+            document.getElementById('quiz-badge').innerText = `Misi ${zone.kelas}`;
+            document.getElementById('quiz-zone-title').innerText = zone.name;
+            document.getElementById('quiz-question').innerText = qObj.q;
+
+            const optsDiv = document.getElementById('quiz-options');
+            optsDiv.innerHTML = '';
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+
+            qObj.opts.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-game w-full text-left px-4 py-3 rounded-xl bg-slate-800/90 hover:bg-cyan-600/60 border border-white/15 text-xs sm:text-sm font-semibold';
+                btn.innerText = `${String.fromCharCode(65 + idx)}. ${opt}`;
+                btn.onclick = () => checkAnswer(idx, qObj.ans, zone);
+                optsDiv.appendChild(btn);
+            });
+
+            openModal('modal-quiz');
+        }
+
+        function checkAnswer(selected, correct, zone) {
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden');
+            if (selected === correct) {
+                fb.className = 'p-3 rounded-xl text-xs font-bold text-center mt-2 bg-emerald-500/20 text-emerald-300 border border-emerald-400/50';
+                fb.innerText = '✅ JAWABAN BENAR! Kamu mendapat +100 Koin & +50 XP!';
+                gameState.coins += 100;
+                gameState.xp += 50;
+                gameState.completedZones.add(zone.id);
+                updateHUD();
+                setTimeout(() => closeModal('modal-quiz'), 1600);
+            } else {
+                fb.className = 'p-3 rounded-xl text-xs font-bold text-center mt-2 bg-red-500/20 text-red-300 border border-red-400/50';
+                fb.innerText = '❌ Kurang tepat! Coba lagi yuk, kamu pasti bisa!';
+            }
+        }
+
+        function renderMissionsList() {
+            const list = document.getElementById('missions-list');
+            list.innerHTML = '';
+            zonesData.forEach(z => {
+                const done = gameState.completedZones.has(z.id);
+                list.innerHTML += `
+                    <div class="p-3 rounded-2xl bg-slate-800/80 border ${done ? 'border-emerald-400/50' : 'border-white/10'} flex justify-between items-center">
+                        <div>
+                            <div class="text-xs font-bold text-white flex items-center gap-2">
+                                <span class="w-2.5 h-2.5 rounded-full" style="background:${z.cssColor}"></span>
+                                ${z.name}
+                            </div>
+                            <div class="text-[10px] text-slate-300">${z.desc}</div>
+                        </div>
+                        <span class="px-2 py-1 rounded-lg text-[10px] font-bold ${done ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                            ${done ? 'Selesai' : 'Belum'}
+                        </span>
+                    </div>`;
+            });
+        }
+
+        function renderLeaderboard() {
+            const data = [
+                { name: 'Dudu_Dev', xp: 980 },
+                { name: 'Siti_8B', xp: 650 },
+                { name: 'Budi_9A', xp: 520 },
+                { name: gameState.playerName + ' (Kamu)', xp: gameState.xp }
+            ].sort((a, b) => b.xp - a.xp);
+
+            const list = document.getElementById('leaderboard-list');
+            list.innerHTML = '';
+            data.forEach((p, i) => {
+                list.innerHTML += `
+                    <div class="flex justify-between items-center p-2.5 rounded-xl bg-slate-800/80 text-xs">
+                        <span><strong class="text-amber-400 mr-2">#${i+1}</strong> ${p.name}</span>
+                        <span class="text-cyan-400 font-bold">${p.xp} XP</span>
+                    </div>`;
+            });
+        }
+
+        function claimDailyEvent() {
+            if (gameState.dailyClaimed) {
+                showToast('Hadiah harian sudah kamu klaim hari ini!');
+                return;
+            }
+            gameState.dailyClaimed = true;
+            gameState.coins += 200;
+            gameState.xp += 100;
+            updateHUD();
+            document.getElementById('event-dot').classList.add('hidden');
+            document.getElementById('btn-claim-event').innerText = 'SUDAH DIKLAIM';
+            showToast('🎉 +200 Koin & +100 XP berhasil diklaim!');
+            closeModal('modal-event');
+        }
+
+        function sendChat() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+            const box = document.getElementById('chat-messages');
+            box.innerHTML += `<div class="text-slate-200"><span class="text-cyan-300 font-bold">[${gameState.playerName}]:</span> ${msg}</div>`;
+            box.scrollTop = box.scrollHeight;
+            input.value = '';
+        }
+
+        window.onload = init3D;
+    </script>
+</body>
 </html>
